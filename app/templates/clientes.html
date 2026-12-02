@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<h1>Clientes</h1>
+
+<section>
+  <h2>Novo cliente e veículo</h2>
+  <form method="post" class="form">
+    <label>Nome <input name="nome" required></label>
+    <label>Telefone (WhatsApp) <input name="telefone" type="tel" placeholder="62 99999-9999" required></label>
+    <label>Placa <input name="placa" required></label>
+    <label>Modelo <input name="modelo" placeholder="Gol 1.0" required></label>
+    <label>Ano <input name="ano" type="number" min="1950" max="2100"></label>
+    <button>Cadastrar</button>
+  </form>
+</section>
+
+<section>
+  <h2>Cadastrados</h2>
+  {% if clientes %}
+  <table>
+    <thead><tr><th>Nome</th><th>Telefone</th><th>Placa</th><th>Modelo</th></tr></thead>
+    <tbody>
+    {% for c in clientes %}
+      <tr>
+        <td>{{ c.nome }}</td><td>{{ c.telefone }}</td>
+        <td><a href="{{ url_for('oficina.veiculo', placa=c.placa) }}">{{ c.placa }}</a></td>
+        <td>{{ c.modelo }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>Nenhum cliente ainda.</p>
+  {% endif %}
+</section>
+{% endblock %}

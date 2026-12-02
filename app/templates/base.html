@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Oficina{% endblock %} · Oficina MVP</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="logo" href="{{ url_for('oficina.painel') }}">🔧 Oficina</a>
+    <nav>
+      <a href="{{ url_for('oficina.painel') }}">Painel</a>
+      <a href="{{ url_for('oficina.clientes') }}">Clientes</a>
+      <a href="{{ url_for('oficina.lembretes') }}">Lembretes</a>
+    </nav>
+  </header>
+  <main>
+    <form class="busca" action="{{ url_for('oficina.buscar') }}">
+      <label for="placa-busca">Buscar pela placa</label>
+      <input id="placa-busca" name="placa" placeholder="ABC1D23" autocomplete="off">
+      <button>Buscar</button>
+    </form>
+    {% for msg in get_flashed_messages() %}<p class="flash" role="status">{{ msg }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

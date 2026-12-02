@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ v.placa }}{% endblock %}
+{% block content %}
+<h1>{{ v.placa }} · {{ v.modelo }}{% if v.ano %} ({{ v.ano }}){% endif %}</h1>
+<p>Cliente: <strong>{{ v.nome }}</strong> · {{ v.telefone }}</p>
+<p><a class="botao" href="{{ url_for('oficina.nova_ordem', placa=v.placa) }}">+ Nova ordem de serviço</a></p>
+
+<h2>Histórico</h2>
+{% if historico %}
+<table>
+  <thead><tr><th>Data</th><th>KM</th><th>Serviço</th><th>Peças</th><th>Valor</th><th>Status</th><th>Próx. revisão</th></tr></thead>
+  <tbody>
+  {% for o in historico %}
+    <tr>
+      <td>{{ o.data|data_br }}</td><td>{{ o.km or '' }}</td><td>{{ o.descricao }}</td><td>{{ o.pecas or '' }}</td>
+      <td>{{ o.valor|reais }}</td><td>{{ o.status }}</td><td>{{ o.proxima_revisao|data_br }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p>Nenhum serviço registrado para este veículo.</p>
+{% endif %}
+{% endblock %}

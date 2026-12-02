@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Painel{% endblock %}
+{% block content %}
+<h1>Painel</h1>
+
+<section>
+  <h2>Revisões vencidas ({{ lembretes|length }})</h2>
+  {% if lembretes %}
+    <p><a href="{{ url_for('oficina.lembretes') }}">Ver lembretes e avisar clientes →</a></p>
+  {% else %}
+    <p>Nenhuma revisão vencida.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Últimos serviços</h2>
+  {% if ordens %}
+  <table>
+    <thead><tr><th>Data</th><th>Placa</th><th>Cliente</th><th>Serviço</th><th>Valor</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for o in ordens %}
+      <tr>
+        <td>{{ o.data|data_br }}</td>
+        <td><a href="{{ url_for('oficina.veiculo', placa=o.placa) }}">{{ o.placa }}</a></td>
+        <td>{{ o.nome }}</td>
+        <td>{{ o.descricao }}</td>
+        <td>{{ o.valor|reais }}</td>
+        <td>{{ o.status }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>Nenhum serviço registrado ainda. <a href="{{ url_for('oficina.clientes') }}">Cadastre um cliente</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

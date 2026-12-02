@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Lembretes{% endblock %}
+{% block content %}
+<h1>Revisões vencidas</h1>
+{% if lembretes %}
+<table>
+  <thead><tr><th>Cliente</th><th>Veículo</th><th>Revisão desde</th><th></th></tr></thead>
+  <tbody>
+  {% for l in lembretes %}
+    <tr>
+      <td>{{ l.nome }}</td>
+      <td>{{ l.modelo }} · {{ l.placa }}</td>
+      <td>{{ l.revisao|data_br }}</td>
+      <td><a class="botao" href="{{ l.whatsapp }}" target="_blank" rel="noopener">Avisar no WhatsApp</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p>Nenhuma revisão vencida. 👍</p>
+{% endif %}
+{% endblock %}
