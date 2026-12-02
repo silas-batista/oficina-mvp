@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Resumo do mês{% endblock %}
+{% block content %}
+<h1>Resumo do mês</h1>
+<form class="busca">
+  <label for="mes">Mês</label>
+  <input id="mes" name="mes" type="month" value="{{ mes }}">
+  <button>Ver</button>
+</form>
+<p>Considera os carros <strong>entregues</strong> no mês.</p>
+<table>
+  <tbody>
+    <tr><td>Carros entregues</td><td class="num">{{ carros }}</td></tr>
+    <tr><td>Mão de obra (o que fica pra oficina)</td><td class="num">{{ mao_de_obra|reais }}</td></tr>
+    <tr><td>Peças (repasse)</td><td class="num">{{ pecas|reais }}</td></tr>
+    <tr class="total"><td>Total cobrado</td><td class="num">{{ total|reais }}</td></tr>
+  </tbody>
+</table>
+{% endblock %}

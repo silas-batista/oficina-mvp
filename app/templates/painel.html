@@ -3,35 +3,25 @@
 {% block content %}
 <h1>Painel</h1>
 
-<section>
-  <h2>Revisões vencidas ({{ lembretes|length }})</h2>
-  {% if lembretes %}
-    <p><a href="{{ url_for('oficina.lembretes') }}">Ver lembretes e avisar clientes →</a></p>
-  {% else %}
-    <p>Nenhuma revisão vencida.</p>
-  {% endif %}
-</section>
+{% if n_lembretes %}
+<p class="aviso"><a href="{{ url_for('oficina.lembretes') }}">🔔 {{ n_lembretes }} cliente(s) com revisão vencida, avisar no WhatsApp →</a></p>
+{% endif %}
 
 <section>
-  <h2>Últimos serviços</h2>
-  {% if ordens %}
-  <table>
-    <thead><tr><th>Data</th><th>Placa</th><th>Cliente</th><th>Serviço</th><th>Valor</th><th>Status</th></tr></thead>
-    <tbody>
-    {% for o in ordens %}
-      <tr>
-        <td>{{ o.data|data_br }}</td>
-        <td><a href="{{ url_for('oficina.veiculo', placa=o.placa) }}">{{ o.placa }}</a></td>
-        <td>{{ o.nome }}</td>
-        <td>{{ o.descricao }}</td>
-        <td>{{ o.valor|reais }}</td>
-        <td>{{ o.status }}</td>
-      </tr>
+  <h2>Carros na oficina ({{ na_oficina|length }})</h2>
+  {% if na_oficina %}
+  <ul class="cartoes">
+    {% for o in na_oficina %}
+    <li>
+      <a href="{{ url_for('oficina.ver_ordem', ordem_id=o.id) }}">
+        <strong>{{ o.placa }}</strong> · {{ o.modelo or '' }} · {{ o.nome }}<br>
+        <span>Desde {{ o.aberta_em|data_br }} · Total até agora: <strong>{{ o.total|reais }}</strong></span>
+      </a>
+    </li>
     {% endfor %}
-    </tbody>
-  </table>
+  </ul>
   {% else %}
-    <p>Nenhum serviço registrado ainda. <a href="{{ url_for('oficina.clientes') }}">Cadastre um cliente</a>.</p>
+    <p>Nenhum carro na oficina. Digite a placa acima ou abra uma <a href="{{ url_for('oficina.nova_ficha') }}">nova ficha</a>.</p>
   {% endif %}
 </section>
 {% endblock %}

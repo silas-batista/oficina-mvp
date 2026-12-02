@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Ficha {{ o.placa }}{% endblock %}
+{% block content %}
+<h1>{{ o.placa }}{% if o.modelo %} · {{ o.modelo }}{% endif %}</h1>
+<p>{{ o.nome }} · {{ o.telefone }} · aberta em {{ o.aberta_em|data_br }}{% if o.km %} · {{ o.km }} km{% endif %}
+  · <a href="{{ url_for('oficina.veiculo', placa=o.placa) }}">histórico</a></p>
+<p class="status">{{ 'NA OFICINA' if o.status == 'aberta' else 'ENTREGUE em ' ~ (o.entregue_em|data_br) }}</p>
+
+<section>
+  <h2>Itens</h2>
+  {% if itens %}
+  <table>
+    <tbody>
+    {% for i in itens %}
+      <tr>
+        <td>{{ tipos[i.tipo] }}</td><td>{{ i.descricao }}</td><td class="num">{{ i.valor|reais }}</td>
+        <td>{% if o.status == 'aberta' %}
+          <form method="post" action="{{ url_for('oficina.remover_item', ordem_id=o.id, item_id=i.id) }}">
+            <button class="mini" aria-label="Remover {{ i.descricao }}">✕</button>
+          </form>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="2">Peças</td><td class="num">{{ t.pecas|reais }}</td><td></td></tr>
+      <tr><td colspan="2">Mão de obra</td><td class="num">{{ t.mao_de_obra|reais }}</td><td></td></tr>
+      <tr class="total"><td colspan="2">Total</td><td class="num">{{ t.total|reais }}</td><td></td></tr>
+    </tfoot>
+  </table>
+  {% else %}
+    <p>Nenhum item lançado ainda.</p>
+  {% endif %}
+</section>
+
+{% if o.status == 'aberta' %}
+<section>
+  <h2>Lançar item</h2>
+  <form method="post" action="{{ url_for('oficina.adicionar_item', ordem_id=o.id) }}" class="form">
+    <fieldset class="tipos">
+      <legend>Tipo</legend>
+      <label><input type="radio" name="tipo" value="peca" checked> Peça</label>
+      <label><input type="radio" name="tipo" value="mao_de_obra"> Mão de obra</label>
+    </fieldset>
+    <label>O que foi <input name="descricao" placeholder="Coifa homocinética" required></label>
+    <label>Valor (R$) <input name="valor" inputmode="decimal" placeholder="140,00" required></label>
+    <button>Lançar</button>
+  </form>
+</section>
+
+<section class="acoes">
+  {% if whatsapp %}
+  <a class="botao whats" href="{{ whatsapp }}" target="_blank" rel="noopener">📲 Mandar orçamento no WhatsApp</a>
+  {% endif %}
+  <form method="post" action="{{ url_for('oficina.entregar', ordem_id=o.id) }}" class="form">
+    <label>Próxima revisão <input name="proxima_revisao" type="date" value="{{ proxima_padrao }}"></label>
+    <button>✔ Carro entregue</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

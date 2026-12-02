@@ -3,19 +3,15 @@
 {% block content %}
 <h1>Revisões vencidas</h1>
 {% if lembretes %}
-<table>
-  <thead><tr><th>Cliente</th><th>Veículo</th><th>Revisão desde</th><th></th></tr></thead>
-  <tbody>
+<ul class="cartoes">
   {% for l in lembretes %}
-    <tr>
-      <td>{{ l.nome }}</td>
-      <td>{{ l.modelo }} · {{ l.placa }}</td>
-      <td>{{ l.revisao|data_br }}</td>
-      <td><a class="botao" href="{{ l.whatsapp }}" target="_blank" rel="noopener">Avisar no WhatsApp</a></td>
-    </tr>
+  <li>
+    <strong>{{ l.nome }}</strong> · {{ l.modelo or '' }} {{ l.placa }}<br>
+    <span>Revisão prevista: {{ l.revisao|data_br }}</span><br>
+    <a class="botao whats" href="{{ l.whatsapp }}" target="_blank" rel="noopener">📲 Avisar no WhatsApp</a>
+  </li>
   {% endfor %}
-  </tbody>
-</table>
+</ul>
 {% else %}
   <p>Nenhuma revisão vencida. 👍</p>
 {% endif %}

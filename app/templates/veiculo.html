@@ -1,24 +1,22 @@
 {% extends "base.html" %}
 {% block title %}{{ v.placa }}{% endblock %}
 {% block content %}
-<h1>{{ v.placa }} · {{ v.modelo }}{% if v.ano %} ({{ v.ano }}){% endif %}</h1>
+<h1>{{ v.placa }}{% if v.modelo %} · {{ v.modelo }}{% endif %}</h1>
 <p>Cliente: <strong>{{ v.nome }}</strong> · {{ v.telefone }}</p>
-<p><a class="botao" href="{{ url_for('oficina.nova_ordem', placa=v.placa) }}">+ Nova ordem de serviço</a></p>
+<p><a class="botao" href="{{ url_for('oficina.nova_ficha', placa=v.placa) }}">+ Nova ficha para este carro</a></p>
 
 <h2>Histórico</h2>
-{% if historico %}
-<table>
-  <thead><tr><th>Data</th><th>KM</th><th>Serviço</th><th>Peças</th><th>Valor</th><th>Status</th><th>Próx. revisão</th></tr></thead>
-  <tbody>
-  {% for o in historico %}
-    <tr>
-      <td>{{ o.data|data_br }}</td><td>{{ o.km or '' }}</td><td>{{ o.descricao }}</td><td>{{ o.pecas or '' }}</td>
-      <td>{{ o.valor|reais }}</td><td>{{ o.status }}</td><td>{{ o.proxima_revisao|data_br }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+{% for o in historico %}
+<article class="historico">
+  <h3><a href="{{ url_for('oficina.ver_ordem', ordem_id=o.id) }}">{{ o.aberta_em|data_br }}</a>
+    {% if o.km %}· {{ o.km }} km{% endif %} · {{ 'na oficina' if o.status == 'aberta' else 'entregue' }}
+    · <strong>{{ o.total|reais }}</strong></h3>
+  <ul>
+    {% for i in o.itens %}<li>{{ tipos[i.tipo] }}: {{ i.descricao }} ({{ i.valor|reais }})</li>{% endfor %}
+  </ul>
+  {% if o.proxima_revisao %}<p>Próxima revisão: {{ o.proxima_revisao|data_br }}</p>{% endif %}
+</article>
 {% else %}
-  <p>Nenhum serviço registrado para este veículo.</p>
-{% endif %}
+  <p>Nenhum serviço registrado para este carro.</p>
+{% endfor %}
 {% endblock %}

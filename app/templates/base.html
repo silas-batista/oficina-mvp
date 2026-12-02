@@ -11,16 +11,18 @@
     <a class="logo" href="{{ url_for('oficina.painel') }}">🔧 Oficina</a>
     <nav>
       <a href="{{ url_for('oficina.painel') }}">Painel</a>
-      <a href="{{ url_for('oficina.clientes') }}">Clientes</a>
       <a href="{{ url_for('oficina.lembretes') }}">Lembretes</a>
+      <a href="{{ url_for('oficina.resumo') }}">Resumo</a>
+      <a href="{{ url_for('oficina.clientes') }}">Clientes</a>
       <a href="{{ url_for('auth.sair') }}">Sair</a>
     </nav>
   </header>
   <main>
     <form class="busca" action="{{ url_for('oficina.buscar') }}">
-      <label for="placa-busca">Buscar pela placa</label>
-      <input id="placa-busca" name="placa" placeholder="ABC1D23" autocomplete="off">
+      <label for="placa-busca">Placa</label>
+      <input id="placa-busca" name="placa" placeholder="ABC1D23" autocomplete="off" autocapitalize="characters">
       <button>Buscar</button>
+      <a class="botao secundario" href="{{ url_for('oficina.nova_ficha') }}">+ Nova ficha</a>
     </form>
     {% for msg in get_flashed_messages() %}<p class="flash" role="status">{{ msg }}</p>{% endfor %}
     {% block content %}{% endblock %}
