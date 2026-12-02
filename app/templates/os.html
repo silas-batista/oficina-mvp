@@ -35,14 +35,14 @@
 {% if o.status == 'aberta' %}
 <section>
   <h2>Lançar item</h2>
-  <form method="post" action="{{ url_for('oficina.adicionar_item', ordem_id=o.id) }}" class="form">
+  <form method="post" action="{{ url_for('oficina.adicionar_item', ordem_id=o.id) }}" class="form" novalidate>
     <fieldset class="tipos">
       <legend>Tipo</legend>
       <label><input type="radio" name="tipo" value="peca" checked> Peça</label>
       <label><input type="radio" name="tipo" value="mao_de_obra"> Mão de obra</label>
     </fieldset>
-    <label>O que foi <input name="descricao" placeholder="Coifa homocinética" required></label>
-    <label>Valor (R$) <input name="valor" inputmode="decimal" placeholder="140,00" required></label>
+    <label>O que foi <input name="descricao" placeholder="Coifa homocinética"></label>
+    <label>Valor (R$) <input name="valor" inputmode="decimal" placeholder="140,00"></label>
     <button>Lançar</button>
   </form>
 </section>

@@ -1,18 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Nova ficha{% endblock %}
+{# Sem a barra de busca nesta tela: dois campos "Placa" confundiam no celular #}
+{% block busca %}{% endblock %}
 {% block content %}
 <h1>Nova ficha</h1>
-<form method="post" class="form">
-  <label>Placa <input name="placa" value="{{ placa }}" required autocapitalize="characters"></label>
+{# novalidate: quem valida é o servidor, com mensagem visível no topo (o aviso do navegador some no iPhone) #}
+<form method="post" class="form" novalidate>
+  <label>Placa <input name="placa" value="{{ placa }}" autocapitalize="characters" autocomplete="off"></label>
   {% if existente %}
     <p>Cliente: <strong>{{ existente.nome }}</strong> · {{ existente.telefone }}{% if existente.modelo %} · {{ existente.modelo }}{% endif %}</p>
-    <label>Telefone novo (se mudou) <input name="telefone" type="tel"></label>
+    <label>Telefone novo (se mudou) <input name="telefone" type="tel" value="{{ dados.telefone }}"></label>
   {% else %}
-    <label>Nome do cliente <input name="nome"></label>
-    <label>Telefone (WhatsApp) <input name="telefone" type="tel" placeholder="62 99999-9999"></label>
-    <label>Modelo (opcional) <input name="modelo" placeholder="Corsa"></label>
+    <label>Nome do cliente <input name="nome" value="{{ dados.nome }}" autocomplete="off"></label>
+    <label>Telefone (WhatsApp) <input name="telefone" type="tel" placeholder="62 99999-9999" value="{{ dados.telefone }}"></label>
+    <label>Modelo (opcional) <input name="modelo" placeholder="Corsa" value="{{ dados.modelo }}"></label>
   {% endif %}
-  <label>KM (opcional) <input name="km" type="number" inputmode="numeric" min="0"></label>
+  <label>KM (opcional) <input name="km" inputmode="numeric" placeholder="95000" value="{{ dados.km }}"></label>
   <button>Abrir ficha</button>
 </form>
 {% endblock %}
