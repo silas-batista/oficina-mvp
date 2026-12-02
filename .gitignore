@@ -6,3 +6,6 @@ instance/
 *.sqlite
 .pytest_cache/
 .env
+
+# rascunhos dos relatorios (nao publicar)
+docs/
