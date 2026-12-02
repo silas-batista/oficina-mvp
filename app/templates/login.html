@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Oficina MVP</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><span class="logo">🔧 Oficina</span></header>
+  <main>
+    <h1>Entrar</h1>
+    {% for msg in get_flashed_messages() %}<p class="flash" role="status">{{ msg }}</p>{% endfor %}
+    <form method="post" class="form">
+      <label>Senha da oficina <input name="senha" type="password" autocomplete="current-password" required autofocus></label>
+      <button>Entrar</button>
+    </form>
+  </main>
+</body>
+</html>

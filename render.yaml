@@ -10,3 +10,5 @@ services:
         value: "3.12.7"
       - key: SECRET_KEY
         generateValue: true
+      - key: OFICINA_SENHA
+        sync: false # definida manualmente no painel do Render

@@ -7,6 +7,7 @@ Projeto da disciplina **Projeto de Software** (CST em Análise e Desenvolvimento
 ODS relacionado: **ODS 8 – Trabalho decente e crescimento econômico**.
 
 ## Funcionalidades (MVP)
+- Acesso protegido por senha da oficina (dados de clientes não ficam públicos)
 - Cadastro de cliente + veículo (placa única)
 - Busca por placa e histórico de serviços do veículo
 - Registro de ordem de serviço (serviço, peças, valor, KM, status, próxima revisão)
@@ -21,9 +22,11 @@ Python 3.12 · Flask · SQLite · pytest · GitHub Actions (CI) · Render (deplo
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+$env:OFICINA_SENHA = "escolha-uma-senha"
 flask --app app run --debug
 ```
-Acesse http://127.0.0.1:5000. O banco é criado automaticamente em `instance/oficina.sqlite`.
+Acesse http://127.0.0.1:5000 e entre com a senha definida em `OFICINA_SENHA`
+(sem essa variável ninguém consegue entrar). O banco é criado automaticamente em `instance/oficina.sqlite`.
 Para zerar o banco: `flask --app app init-db`.
 
 ## Testes
@@ -34,6 +37,7 @@ Os testes rodam automaticamente a cada push/PR pelo GitHub Actions (`.github/wor
 
 ## Deploy
 O arquivo `render.yaml` permite publicar no Render (plano gratuito): New → Blueprint → selecionar este repositório.
+Defina a variável `OFICINA_SENHA` no painel do Render (Environment).
 Obs.: no plano gratuito o disco não é persistente; para uso real, trocar SQLite por um banco gerenciado.
 
 ## Estrutura
