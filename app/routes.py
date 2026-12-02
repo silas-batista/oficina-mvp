@@ -20,10 +20,13 @@ def normalizar_placa(placa: str) -> str:
 
 
 def ler_valor(texto: str) -> float | None:
-    """Aceita '140', '140,50', '1.234,56' ou '140.50'. Retorna None se inválido."""
+    """Aceita '140', '140,50', '1.234,56', '1.200' ou '140.50'. Retorna None se inválido."""
     texto = (texto or "").strip().replace("R$", "").strip()
     if "," in texto:
         texto = texto.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"\d{1,3}(\.\d{3})+", texto):
+        # ponto como separador de milhar: '1.200' = mil e duzentos
+        texto = texto.replace(".", "")
     try:
         valor = float(texto)
     except ValueError:

@@ -22,6 +22,17 @@ def test_ler_valor_formatos_brasileiros():
     assert ler_valor("-5") is None
 
 
+def test_ler_valor_milhar_com_ponto():
+    # "1.200" no Brasil é mil e duzentos, não R$ 1,20
+    assert ler_valor("1.200") == 1200
+    assert ler_valor("R$ 1.200") == 1200
+    assert ler_valor("12.500") == 12500
+    assert ler_valor("1.234.567") == 1234567
+    # ponto com 1 ou 2 casas continua sendo decimal
+    assert ler_valor("140.50") == 140.5
+    assert ler_valor("12.5") == 12.5
+
+
 def test_somar_meses():
     assert somar_meses("2026-12-02", 6) == "2027-06-02"
     assert somar_meses("2026-08-31", 6) == "2027-02-28"
