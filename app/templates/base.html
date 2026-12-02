@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Oficina{% endblock %} · Oficina MVP</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:,">
 </head>
 <body>
   <header>
@@ -18,12 +19,15 @@
     </nav>
   </header>
   <main>
+    {% block busca %}
+    {# "+ Nova ficha" envia a placa digitada aqui para a tela da ficha #}
     <form class="busca" action="{{ url_for('oficina.buscar') }}">
       <label for="placa-busca">Placa</label>
       <input id="placa-busca" name="placa" placeholder="ABC1D23" autocomplete="off" autocapitalize="characters">
       <button>Buscar</button>
-      <a class="botao secundario" href="{{ url_for('oficina.nova_ficha') }}">+ Nova ficha</a>
+      <button class="botao secundario" formaction="{{ url_for('oficina.nova_ficha') }}">+ Nova ficha</button>
     </form>
+    {% endblock %}
     {% for msg in get_flashed_messages() %}<p class="flash" role="status">{{ msg }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>

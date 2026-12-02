@@ -3,7 +3,7 @@ from urllib.parse import unquote
 
 from conftest import abrir_ficha
 
-from app.routes import data_br, ler_valor, link_whatsapp, normalizar_placa, reais, somar_meses
+from app.routes import data_br, ler_km, ler_valor, link_whatsapp, normalizar_placa, reais, somar_meses
 
 
 # ---------- funções utilitárias ----------
@@ -33,6 +33,16 @@ def test_ler_valor_milhar_com_ponto():
     assert ler_valor("12.5") == 12.5
 
 
+def test_ler_km_aceita_jeito_brasileiro():
+    # "95.000" no celular era salvo como 95 km
+    assert ler_km("95000") == 95000
+    assert ler_km("95.000") == 95000
+    assert ler_km("95,000") == 95000
+    assert ler_km("95 000 km") == 95000
+    assert ler_km("") is None
+    assert ler_km("abc") is None
+
+
 def test_somar_meses():
     assert somar_meses("2026-12-02", 6) == "2027-06-02"
     assert somar_meses("2026-08-31", 6) == "2027-02-28"
@@ -55,6 +65,47 @@ def test_link_whatsapp_adiciona_ddi_e_codifica():
 def test_carro_novo_exige_nome_e_telefone(client):
     resp = client.post("/ficha/nova", data={"placa": "XYZ9876"})
     assert "informe nome e telefone" in resp.get_data(as_text=True)
+
+
+def test_tela_nova_ficha_tem_um_unico_campo_placa_sem_bloqueio_do_navegador(client):
+    # Bug no celular: a barra de busca tinha outro campo "Placa"; quem digitava nele
+    # e tocava em "Abrir ficha" era barrado pelo navegador (required) sem aviso visível.
+    html = client.get("/ficha/nova").get_data(as_text=True)
+    assert html.count('name="placa"') == 1
+    assert "required" not in html
+    assert 'type="number"' not in html
+    assert "novalidate" in html
+
+
+def test_nova_ficha_pela_busca_leva_a_placa_digitada(client):
+    # "+ Nova ficha" na barra de busca envia a placa digitada (GET /ficha/nova?placa=...)
+    html = client.get("/").get_data(as_text=True)
+    assert 'formaction="/ficha/nova"' in html
+    html = client.get("/ficha/nova?placa=tst-1a23").get_data(as_text=True)
+    assert 'value="TST1A23"' in html
+
+
+def test_ficha_sem_placa_avisa_e_mantem_o_que_foi_digitado(client):
+    resp = client.post(
+        "/ficha/nova", data={"placa": "", "nome": "Carlos Teste", "telefone": "(62) 90000-0000", "km": "95.000"}
+    )
+    html = resp.get_data(as_text=True)
+    assert resp.status_code == 200
+    assert "Informe a placa do carro." in html
+    assert 'value="Carlos Teste"' in html
+    assert 'value="(62) 90000-0000"' in html
+
+
+def test_km_com_ponto_e_salvo_certo(client):
+    ordem = abrir_ficha(client, placa="TST1A23", nome="Carlos Teste", telefone="(62) 90000-0000", km="95.000")
+    assert "95000 km" in client.get(f"/os/{ordem}").get_data(as_text=True)
+
+
+def test_form_de_item_valida_no_servidor(client, ficha):
+    html = client.get(f"/os/{ficha}").get_data(as_text=True)
+    assert "required" not in html
+    resp = client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "", "valor": ""}, follow_redirects=True)
+    assert "Informe o que foi feito" in resp.get_data(as_text=True)
 
 
 def test_ficha_aparece_no_painel(client, ficha):

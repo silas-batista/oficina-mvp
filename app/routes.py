@@ -34,6 +34,12 @@ def ler_valor(texto: str) -> float | None:
     return valor if valor >= 0 else None
 
 
+def ler_km(texto: str) -> int | None:
+    """Aceita '95000', '95.000', '95,000' ou '95 000 km'. Retorna None se não houver número."""
+    digitos = re.sub(r"\D", "", texto or "")
+    return int(digitos) if digitos else None
+
+
 def somar_meses(iso: str, meses: int) -> str:
     d = date.fromisoformat(iso)
     mes = d.month - 1 + meses
@@ -165,15 +171,17 @@ def nova_ficha():
     form = request.form if request.method == "POST" else request.args
     placa = normalizar_placa(form.get("placa", ""))
     existente = buscar_veiculo(placa) if placa else None
+    # Devolve o que foi digitado se faltar algo, para não obrigar a digitar tudo de novo
+    dados = {campo: form.get(campo, "").strip() for campo in ("nome", "telefone", "modelo", "km")}
 
     if request.method == "POST":
-        nome = form.get("nome", "").strip()
-        telefone = form.get("telefone", "").strip()
-        modelo = form.get("modelo", "").strip() or None
-        km = form.get("km") or None
+        nome = dados["nome"]
+        telefone = dados["telefone"]
+        modelo = dados["modelo"] or None
+        km = ler_km(dados["km"])
 
         if not placa:
-            flash("Informe a placa.")
+            flash("Informe a placa do carro.")
         elif existente is None and not (nome and telefone):
             flash("Carro novo: informe nome e telefone do cliente.")
         else:
@@ -203,7 +211,7 @@ def nova_ficha():
             db.commit()
             return redirect(url_for("oficina.ver_ordem", ordem_id=ordem_id))
 
-    return render_template("ficha_form.html", placa=placa, existente=existente)
+    return render_template("ficha_form.html", placa=placa, existente=existente, dados=dados)
 
 
 @bp.route("/os/<int:ordem_id>")
