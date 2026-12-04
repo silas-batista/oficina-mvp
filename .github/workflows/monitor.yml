@@ -1,0 +1,31 @@
+name: Monitor (site no ar)
+
+# Verifica periodicamente se o MVP publicado no Render responde.
+# Se o site cair (resposta diferente de 200 ou sem resposta), o job falha,
+# o run fica vermelho (status DOWN) e o GitHub envia e-mail ao dono do repositório.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *" # a cada 30 minutos (UTC)
+  workflow_dispatch: {}     # permite rodar manualmente pela aba Actions
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checar https://oficina-mvp.onrender.com/login
+        run: |
+          URL="https://oficina-mvp.onrender.com/login"
+          # O plano gratuito do Render "dorme" sem uso; a 1a resposta pode levar ~1 min.
+          for tentativa in 1 2 3; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 "$URL" || echo 000)
+            TEMPO=$(curl -s -o /dev/null -w "%{time_total}" --max-time 90 "$URL" || echo -)
+            echo "Tentativa $tentativa: HTTP $STATUS (tempo ${TEMPO}s)"
+            if [ "$STATUS" = "200" ]; then
+              echo "### UP - site respondeu HTTP 200 em ${TEMPO}s" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "### DOWN - site nao respondeu 200 apos 3 tentativas (ultimo HTTP $STATUS)" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
