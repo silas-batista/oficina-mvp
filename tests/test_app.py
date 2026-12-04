@@ -227,3 +227,26 @@ def test_resumo_do_mes_separa_pecas_e_mao_de_obra(client, ficha):
 def test_resumo_ignora_carros_ainda_na_oficina(client, ficha):
     client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "Filtro", "valor": "50"})
     assert "R$ 50,00" not in client.get("/resumo").get_data(as_text=True)
+
+
+# ---------- ajustes de legibilidade ----------
+
+def test_botao_whatsapp_fica_logo_abaixo_dos_totais(client, ficha):
+    client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "Pastilha", "valor": "120"})
+    html = client.get(f"/os/{ficha}").get_data(as_text=True)
+    assert html.index('id="enviar-orcamento"') < html.index("Lançar item")
+
+
+def test_ficha_entregue_nao_mostra_botao_de_orcamento(client, ficha):
+    client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "Pastilha", "valor": "120"})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ""})
+    assert 'id="enviar-orcamento"' not in client.get(f"/os/{ficha}").get_data(as_text=True)
+
+
+def test_painel_mostra_mao_de_obra_do_mes(client, ficha):
+    client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "Filtro", "valor": "50"})
+    client.post(f"/os/{ficha}/item", data={"tipo": "mao_de_obra", "descricao": "Troca", "valor": "70"})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ""})
+    html = client.get("/").get_data(as_text=True)
+    secao = html.split('class="mes"')[1].split("</section>")[0]
+    assert "Mão de obra" in secao and "R$ 70,00" in secao and "R$ 120,00" in secao

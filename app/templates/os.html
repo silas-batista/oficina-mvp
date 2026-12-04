@@ -27,6 +27,9 @@
       <tr class="total"><td colspan="2">Total</td><td class="num">{{ t.total|reais }}</td><td></td></tr>
     </tfoot>
   </table>
+  {% if whatsapp and o.status == 'aberta' %}
+  <a class="botao whats" id="enviar-orcamento" href="{{ whatsapp }}" target="_blank" rel="noopener">📲 Mandar orçamento no WhatsApp</a>
+  {% endif %}
   {% else %}
     <p>Nenhum item lançado ainda.</p>
   {% endif %}
@@ -48,9 +51,6 @@
 </section>
 
 <section class="acoes">
-  {% if whatsapp %}
-  <a class="botao whats" href="{{ whatsapp }}" target="_blank" rel="noopener">📲 Mandar orçamento no WhatsApp</a>
-  {% endif %}
   <form method="post" action="{{ url_for('oficina.entregar', ordem_id=o.id) }}" class="form">
     <label>Próxima revisão <input name="proxima_revisao" type="date" value="{{ proxima_padrao }}"></label>
     <button>✔ Carro entregue</button>
