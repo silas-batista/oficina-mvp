@@ -40,3 +40,20 @@ def test_sem_senha_configurada_ninguem_entra(tmp_path):
     resp = c.post("/login", data={"senha": ""})
     assert "Senha não configurada" in resp.get_data(as_text=True)
     assert c.get("/").status_code == 302
+
+
+def test_senha_em_texto_vira_hash_e_some_da_config(app):
+    assert app.config["SENHA"] is None
+    assert app.config["SENHA_HASH"].startswith(("scrypt:", "pbkdf2:"))
+    assert "senha-de-teste" not in app.config["SENHA_HASH"]
+
+
+def test_login_com_hash_configurado(tmp_path):
+    from werkzeug.security import generate_password_hash
+
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "h.sqlite"),
+                      "SENHA": None, "SENHA_HASH": generate_password_hash("s3gr3d0")})
+    c = app.test_client()
+    assert "Senha incorreta" in c.post("/login", data={"senha": "outra"}).get_data(as_text=True)
+    assert c.post("/login", data={"senha": "s3gr3d0"}).status_code == 302
+    assert c.get("/").status_code == 200
