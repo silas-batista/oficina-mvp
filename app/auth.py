@@ -1,6 +1,5 @@
-import hmac
-
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash
 
 bp = Blueprint("auth", __name__)
 
@@ -16,12 +15,12 @@ def exigir_login():
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
-    senha_config = current_app.config.get("SENHA")
+    senha_hash = current_app.config.get("SENHA_HASH")
     if request.method == "POST":
         senha = request.form.get("senha", "")
-        if not senha_config:
-            flash("Senha não configurada no servidor (variável OFICINA_SENHA).")
-        elif hmac.compare_digest(senha.encode(), senha_config.encode()):
+        if not senha_hash:
+            flash("Senha não configurada no servidor (variável OFICINA_SENHA_HASH).")
+        elif check_password_hash(senha_hash, senha):
             session.clear()
             session["logado"] = True
             destino = request.args.get("next", "")

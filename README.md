@@ -30,7 +30,7 @@ $env:OFICINA_SENHA = "escolha-uma-senha"
 flask --app app run --debug
 ```
 Acesse http://127.0.0.1:5000 e entre com a senha definida em `OFICINA_SENHA`
-(sem essa variável ninguém consegue entrar). O banco é criado automaticamente em `instance/oficina.sqlite`.
+(sem senha configurada ninguém consegue entrar). Em produção use `OFICINA_SENHA_HASH` (ver Deploy). O banco é criado automaticamente em `instance/oficina.sqlite`.
 Para zerar o banco: `flask --app app init-db`.
 
 ## Testes
@@ -41,7 +41,10 @@ Os testes rodam automaticamente a cada push/PR pelo GitHub Actions (`.github/wor
 
 ## Deploy
 O arquivo `render.yaml` permite publicar no Render (plano gratuito): New → Blueprint → selecionar este repositório.
-Defina a variável `OFICINA_SENHA` no painel do Render (Environment).
+Senha: rode `python gerar_hash_senha.py`, copie o hash gerado para a variável `OFICINA_SENHA_HASH`
+no painel do Render (Environment) e apague a variável antiga `OFICINA_SENHA`, se existir.
+A senha nunca fica em texto: o login compara com `check_password_hash` (Werkzeug, scrypt com salt).
+Se só `OFICINA_SENHA` existir, o app ainda funciona, mas converte para hash na inicialização e descarta o texto.
 Obs.: no plano gratuito o disco não é persistente; para uso real, trocar SQLite por um banco gerenciado.
 
 ## Estrutura
