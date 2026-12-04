@@ -7,6 +7,16 @@
 <p class="aviso"><a href="{{ url_for('oficina.lembretes') }}">🔔 {{ n_lembretes }} cliente(s) com revisão vencida, avisar no WhatsApp →</a></p>
 {% endif %}
 
+<section class="mes" aria-labelledby="titulo-mes">
+  <h2 id="titulo-mes">Este mês (carros entregues)</h2>
+  <div class="mes-valores">
+    <p><span>Mão de obra</span><strong class="destaque">{{ mes.mao_de_obra|reais }}</strong></p>
+    <p><span>Peças</span><strong>{{ mes.pecas|reais }}</strong></p>
+    <p><span>Total</span><strong>{{ mes.total|reais }}</strong></p>
+  </div>
+  <a href="{{ url_for('oficina.resumo') }}">ver resumo completo →</a>
+</section>
+
 <section>
   <h2>Carros na oficina ({{ na_oficina|length }})</h2>
   {% if na_oficina %}
