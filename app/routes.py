@@ -151,7 +151,12 @@ def painel():
            WHERE o.status = 'aberta' ORDER BY o.aberta_em, o.id"""
     ).fetchall()
     na_oficina = [{**dict(o), **totais(o["id"])} for o in abertas]
-    return render_template("painel.html", na_oficina=na_oficina, n_lembretes=len(revisoes_vencidas()))
+    return render_template(
+        "painel.html",
+        na_oficina=na_oficina,
+        n_lembretes=len(revisoes_vencidas()),
+        mes=resumo_do_mes(date.today().strftime("%Y-%m")),
+    )
 
 
 @bp.route("/buscar")
@@ -265,6 +270,9 @@ def remover_item(ordem_id, item_id):
 @bp.route("/os/<int:ordem_id>/entregar", methods=["POST"])
 def entregar(ordem_id):
     ordem = carregar_ordem(ordem_id)
+    if ordem["status"] == "aberta" and not request.form.get("confirmar"):
+        flash("Marque \"Conferi, pode entregar\" para confirmar a entrega.")
+        return redirect(url_for("oficina.ver_ordem", ordem_id=ordem_id))
     if ordem["status"] == "aberta":
         db = get_db()
         db.execute(
@@ -293,11 +301,8 @@ def lembretes():
     return render_template("lembretes.html", lembretes=revisoes_vencidas())
 
 
-@bp.route("/resumo")
-def resumo():
-    mes = request.args.get("mes") or date.today().strftime("%Y-%m")
-    if not re.fullmatch(r"\d{4}-\d{2}", mes):
-        abort(400)
+def resumo_do_mes(mes):
+    """Totais dos carros ENTREGUES no mês (AAAA-MM): peças, mão de obra e total."""
     r = get_db().execute(
         """SELECT COUNT(DISTINCT o.id) AS carros,
                   COALESCE(SUM(CASE WHEN i.tipo='peca' THEN i.valor END), 0) AS pecas,
@@ -306,10 +311,16 @@ def resumo():
            WHERE o.status = 'entregue' AND substr(o.entregue_em, 1, 7) = ?""",
         (mes,),
     ).fetchone()
-    return render_template(
-        "resumo.html", mes=mes, carros=r["carros"], pecas=r["pecas"],
-        mao_de_obra=r["mao_de_obra"], total=r["pecas"] + r["mao_de_obra"],
-    )
+    return {"mes": mes, "carros": r["carros"], "pecas": r["pecas"],
+            "mao_de_obra": r["mao_de_obra"], "total": r["pecas"] + r["mao_de_obra"]}
+
+
+@bp.route("/resumo")
+def resumo():
+    mes = request.args.get("mes") or date.today().strftime("%Y-%m")
+    if not re.fullmatch(r"\d{4}-\d{2}", mes):
+        abort(400)
+    return render_template("resumo.html", **resumo_do_mes(mes))
 
 
 @bp.route("/clientes")
