@@ -12,5 +12,4 @@ from werkzeug.security import generate_password_hash
 senha = getpass("Senha da oficina: ")
 if not senha or senha != getpass("Repita a senha: "):
     raise SystemExit("As senhas não conferem (ou estão vazias).")
-print("
-OFICINA_SENHA_HASH=" + generate_password_hash(senha))
+print("\nOFICINA_SENHA_HASH=" + generate_password_hash(senha))
