@@ -53,6 +53,7 @@
 <section class="acoes">
   <form method="post" action="{{ url_for('oficina.entregar', ordem_id=o.id) }}" class="form">
     <label>Próxima revisão <input name="proxima_revisao" type="date" value="{{ proxima_padrao }}"></label>
+    <label class="confirmar"><input type="checkbox" name="confirmar" value="1"> Conferi, pode entregar</label>
     <button>✔ Carro entregue</button>
   </form>
 </section>

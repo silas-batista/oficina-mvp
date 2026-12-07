@@ -270,6 +270,9 @@ def remover_item(ordem_id, item_id):
 @bp.route("/os/<int:ordem_id>/entregar", methods=["POST"])
 def entregar(ordem_id):
     ordem = carregar_ordem(ordem_id)
+    if ordem["status"] == "aberta" and not request.form.get("confirmar"):
+        flash("Marque \"Conferi, pode entregar\" para confirmar a entrega.")
+        return redirect(url_for("oficina.ver_ordem", ordem_id=ordem_id))
     if ordem["status"] == "aberta":
         db = get_db()
         db.execute(

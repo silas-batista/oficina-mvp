@@ -130,7 +130,7 @@ def test_nao_abre_duas_fichas_pro_mesmo_carro(client, ficha):
 
 
 def test_carro_que_volta_nao_precisa_recadastrar(client, ficha):
-    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ""})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": "", "confirmar": "1"})
     nova = abrir_ficha(client, placa="ABC1D23")
     assert nova != ficha
     assert "João" in client.get(f"/os/{nova}").get_data(as_text=True)
@@ -176,7 +176,7 @@ def test_orcamento_whatsapp_tem_itens_e_total(client, ficha):
 
 
 def test_ficha_entregue_nao_aceita_itens(client, ficha):
-    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ""})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": "", "confirmar": "1"})
     resp = client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "X", "valor": "1"}, follow_redirects=True)
     assert "já entregue" in resp.get_data(as_text=True)
 
@@ -190,14 +190,14 @@ def test_revisao_padrao_6_meses(client, ficha):
 
 def test_historico_mostra_itens(client, ficha):
     client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "Óleo 5W30", "valor": "90"})
-    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": "2027-06-02"})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": "2027-06-02", "confirmar": "1"})
     html = client.get("/veiculo/ABC1D23").get_data(as_text=True)
     assert "Óleo 5W30" in html and "02/06/2027" in html
 
 
 def test_lembrete_de_revisao_vencida(client, ficha):
     ontem = (date.today() - timedelta(days=1)).isoformat()
-    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ontem})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ontem, "confirmar": "1"})
     html = client.get("/lembretes").get_data(as_text=True)
     assert "João" in html
     assert "https://wa.me/5562999990000" in html
@@ -205,13 +205,13 @@ def test_lembrete_de_revisao_vencida(client, ficha):
 
 def test_revisao_futura_nao_gera_lembrete(client, ficha):
     futuro = (date.today() + timedelta(days=30)).isoformat()
-    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": futuro})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": futuro, "confirmar": "1"})
     assert "Nenhuma revisão vencida" in client.get("/lembretes").get_data(as_text=True)
 
 
 def test_carro_na_oficina_nao_gera_lembrete(client, ficha):
     ontem = (date.today() - timedelta(days=1)).isoformat()
-    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ontem})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ontem, "confirmar": "1"})
     abrir_ficha(client, placa="ABC1D23")  # cliente voltou
     assert "Nenhuma revisão vencida" in client.get("/lembretes").get_data(as_text=True)
 
@@ -219,7 +219,7 @@ def test_carro_na_oficina_nao_gera_lembrete(client, ficha):
 def test_resumo_do_mes_separa_pecas_e_mao_de_obra(client, ficha):
     client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "Filtro", "valor": "50"})
     client.post(f"/os/{ficha}/item", data={"tipo": "mao_de_obra", "descricao": "Troca", "valor": "70"})
-    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ""})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": "", "confirmar": "1"})
     html = client.get("/resumo").get_data(as_text=True)
     assert "R$ 70,00" in html and "R$ 50,00" in html and "R$ 120,00" in html
 
@@ -239,14 +239,27 @@ def test_botao_whatsapp_fica_logo_abaixo_dos_totais(client, ficha):
 
 def test_ficha_entregue_nao_mostra_botao_de_orcamento(client, ficha):
     client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "Pastilha", "valor": "120"})
-    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ""})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": "", "confirmar": "1"})
     assert 'id="enviar-orcamento"' not in client.get(f"/os/{ficha}").get_data(as_text=True)
 
 
 def test_painel_mostra_mao_de_obra_do_mes(client, ficha):
     client.post(f"/os/{ficha}/item", data={"tipo": "peca", "descricao": "Filtro", "valor": "50"})
     client.post(f"/os/{ficha}/item", data={"tipo": "mao_de_obra", "descricao": "Troca", "valor": "70"})
-    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ""})
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": "", "confirmar": "1"})
     html = client.get("/").get_data(as_text=True)
     secao = html.split('class="mes"')[1].split("</section>")[0]
     assert "Mão de obra" in secao and "R$ 70,00" in secao and "R$ 120,00" in secao
+
+
+def test_entrega_exige_confirmacao(client, ficha):
+    resp = client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": ""}, follow_redirects=True)
+    html = resp.get_data(as_text=True)
+    assert "Conferi, pode entregar" in html
+    assert "NA OFICINA" in html
+
+
+def test_entrega_com_confirmacao_muda_status(client, ficha):
+    client.post(f"/os/{ficha}/entregar", data={"proxima_revisao": "", "confirmar": "1"})
+    resp = client.get(f"/os/{ficha}")
+    assert "ENTREGUE em" in resp.get_data(as_text=True)

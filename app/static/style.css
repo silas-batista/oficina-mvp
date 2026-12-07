@@ -26,6 +26,8 @@ button, .botao { background: #1f3a5f; color: #fff; border: none; cursor: pointer
 .total td { font-weight: 800; font-size: 1.35rem; border-top: 2px solid #1d1d1d; }
 .tipos { border: none; padding: 0; display: flex; gap: 1.5rem; }
 .tipos label { display: flex; gap: .4rem; align-items: center; }
+.form label.confirmar { display: flex; gap: .6rem; align-items: center; font-weight: bold; }
+.confirmar input { width: 1.6rem; height: 1.6rem; }
 .acoes { display: grid; gap: 1rem; }
 .historico { background: #fff; padding: .75rem; border-radius: 8px; margin-bottom: .75rem; }
 .historico h3 { font-size: 1rem; margin: 0 0 .5rem; }
